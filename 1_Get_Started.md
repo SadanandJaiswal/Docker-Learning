@@ -220,6 +220,53 @@ Bind Mount is a way to connect a file or directory from your local machine to a 
 
 
 
+<hr>
+
+### Docker Volume Vs Bind Mount
+#### Use Docker volumes when:
+- Running databases like MySQL, PostgreSQL or MongoDB.
+- Persisting application data.
+- You want Docker to manage storage.
+- You don't care about the exact host location.
+
+#### Use bind mounts when:
+- Developing applications locally.
+- You want code changes on your host to reflect immediately inside the container.
+- You want to share configuration files with containers.
+
+
+<hr>
+
+### Communication from/To Container
+#### 1. Docker Container to External API
+A Docker container can communicate with external APIs (such as GitHub REST API) without any special port mapping or port exposure.
+
+Docker containers generally have outbound network access by default.
+
+However, external systems cannot automatically access a service running inside your container. For example, if you run a Flask application inside Docker on port 5000, you need to publish the port:
+
+`docker run -d -p 5000:5000 my_api:v1`
+
+#### 2. Docker Container to Local DB
+When you want your Docker Container to communicate with a DB on your locaal machine, you need to change the DB hostname.
+
+`localhost` inside a container means the container itself. It will target the services running inside that Docker container, not your local machine.
+
+To access a service running on the Host Machine from inside a Docker container, change: `localhost` to `host.docker.internal`
+
+Example : 
+```py
+connection = mysql.connector.connect(
+    host="host.docker.internal",
+    port=3306,
+    user="root",
+    password="your_password",
+    database="demo"
+)
+```
+<hr>
+
+
 <br>
 
 ## Docker Commands
