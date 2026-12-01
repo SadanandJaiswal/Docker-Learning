@@ -247,6 +247,7 @@ However, external systems cannot automatically access a service running inside y
 
 `docker run -d -p 5000:5000 my_api:v1`
 
+
 #### 2. Docker Container to Local DB
 When you want your Docker Container to communicate with a DB on your locaal machine, you need to change the DB hostname.
 
@@ -264,6 +265,18 @@ connection = mysql.connector.connect(
     database="demo"
 )
 ```
+
+
+#### 3. Docker Container to Docker Container
+To access the service running in another container, user the ip|Address of that container in place of localhost.
+
+1. Run MySQL : `docker run -d --name mysqldb --env MYSQL_ROOT_PASSWORD="password" --env MYSQL_DATABASE="demoDb" mysql`
+
+2. Get the Container IP : `docker inspect mysqldb`
+
+3. Change the host from `localhost` to `<ip-of-container>` 
+
+
 <hr>
 
 
@@ -297,5 +310,6 @@ connection = mysql.connector.connect(
 25) Create docker volume : `docker volume create <volumen-name>`
 26) Inspect docker volume : `docker volume inspect <volumne-name>`
 27) Bind Mount : `docker run -v <absolute-path-director or fiel>:<path-in-container> <image-id>`
+28) Logs of Container : `docker logs <container-id> OR <container-name>`
 
 **note** : order of -d, -it, --rm, etc does not matter
