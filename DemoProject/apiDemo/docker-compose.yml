@@ -1,0 +1,19 @@
+services:
+  mysqldb:
+    image: mysql:latest
+    container_name: mysqldb
+    environment:
+      MYSQL_ROOT_PASSWORD: "password"
+      MYSQL_DATABASE: "demoDb"
+      
+    # environment:
+    #   - MYSQL_ROOT_PASSWORD=password
+    #   - MYSQL_DATABASE=demoDb
+    # environment:
+    #   - "MYSQL_ROOT_PASSWORD=my password"
+    #   - MYSQL_DATABASE=demoDb
+    
+    # List Format (-):
+    # Can't use spaced between = and no ""
+    # Can't use both the list format and the key-value format at the same time
+    

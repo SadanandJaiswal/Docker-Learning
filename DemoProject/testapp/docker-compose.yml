@@ -1,0 +1,7 @@
+services:
+  mytestapp:
+    build: ./
+    image: testapp:compose
+    container_name: mytestapp
+    ports:
+      - 3000:5173

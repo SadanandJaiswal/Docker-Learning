@@ -6,7 +6,8 @@ const prompt = require('prompt-sync')();
 const db = mysql.createConnection({
     // host: 'localhost',   // Use for local development
     // host: 'host.docker.internal',   // Use for Docker container to Local DB
-    host: '172.17.0.2',   // Use for Docker container to Docker Container
+    // host: '172.17.0.2',   // Use for Docker container to Docker Container
+    host: 'mysqldb',   // Use docker container name when running mysql in another container and using docker network
     user: 'root',
     password: 'password',
     database: 'demoDb',

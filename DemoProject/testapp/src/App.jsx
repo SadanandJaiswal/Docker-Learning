@@ -8,16 +8,16 @@ function App() {
 
   return (
     <>
-      <h1>Saddy + Sammy</h1>
+      <h1>Learning Docker</h1>
       <div className="card">
-        <h2>I Love you so so so so so much my darling Simran</h2>
+        <h2>Learning Docker from youtube and practicing the same to get a strong grip on the concepts.</h2>
       </div>
       <div className="card">
         <button onClick={() => setCount((count) => count + 1)}>
-          Comming for Marriage {count}
+          No of Continuous Day Practice {count}
         </button>
         <p>
-          Hey, world! Welcome to the Sammy-Saddy Paradise.
+          Keep Practicing and keep learning. The more you practice the more you learn.
         </p>
       </div>
     </>

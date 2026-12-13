@@ -1,0 +1,9 @@
+services:
+  demopy:
+    build: ./
+    image: pywithfile:bindmount
+    container_name: demopy
+    volumes:
+      - ./file.txt:/myapp/file.txt
+    stdin_open: true
+    tty: true

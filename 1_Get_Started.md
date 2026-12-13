@@ -280,7 +280,169 @@ To access the service running in another container, user the ip|Address of that 
 <hr>
 
 
+### Docker Network
+Issue with docker to docker communication, we need to run the docker image and want ip address of the another docker container and then use that ip address in another docker container.
+
+To fix this issue we will be using docker network.
+
+Create a network and run both the docker container in same network. And use the container name in place of `localhost`
+
+Followings are the Steps:
+
+1. Create Network : `docker network create my-net`
+2. Run MySQL : `docker run -d --name mysqldb --network my-net --env MYSQL_ROOT_PASSWORD="password" --env MYSQL_DATABASE="demoDb" mysql`
+3. Change Localhost to container name
+    ```js
+        const db = mysql.createConnection({
+            host: 'mysqldb',  
+            user: 'root',
+            password: 'password',
+            database: 'demoDb',
+            ssl: false,
+            allowPublicKeyRetrieval: true
+        });
+    ```
+4. Build Image of Application : `docker build -t demoapp .`
+5. Run the Application : `docker run -it --rm --network my-net demoapp`
+
+
 <br>
+
+
+### Docker Compose
+It is a configuration file based on YAML, used to manage multiple containers running on same machine.
+
+filename : `docker-compose.yml` OR `docker-compose.yaml`
+
+[Reference File - Single Container](/DemoProject/apiDemo/docker-compose.yml)
+
+To Start the container using docker compose file in the same location file is present: 
+- Normally : `docker-compose up`
+- Detach mode : `docker-compose up -d`
+- Iteractive Terminal : `docker-compose up -it`
+
+To Stop the container : `docker-compose down`
+
+No need to use `--rm`, when docker compose is down it will stop and remove the container
+
+
+<br>
+
+
+### Docker Compose with Multiple Container
+[Referene File - Multiple Container](DemoProject\dbDemo\docker-compose.yml)
+ 
+To Build image with tag name : 
+```yml
+myapp:
+    build : ./
+    image : demodb:v4
+```
+
+As our Container is depended on mysql
+```yml
+myapp:
+    build : ./
+    image : demodb:v4
+    depends_on : mysqldb   # container name
+```
+
+This will fail because it will run as soon as mysql is run, but we need to wait till it is ready for connection, then only our app will be able to send connection to mysql db
+```yml
+mysqldb:
+    ...
+    container_name: "mysqldb"
+    healthcheck:
+        test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+        timeout: 30s
+        retries: 5
+
+myapp:
+    ...
+    depends_on: 
+        mysqldb:
+            condition: service_healthy
+```
+
+This will run the `myapp` only when the healthcheck for mysql is successfull
+
+But as our program needs interaction, we will make myapp interactive
+```yml
+myapp:
+    ...
+    stdin_open: true
+    tty: true
+```
+
+Instead of running all the container once, you can run each container one by one
+`docker-compose run <service-name>` <br>
+`docker-compose run mysqldb -d` and `docker-compose run myapp`
+
+When we just run the `myapp` : `docker compose run myapp` then it will still run the `mysqldb` as `myapp` is depended on `mysqldb`, hence we do not need to run both `mysqldb` and `myapp` one by one
+<br>
+
+
+### Docker Compose with Network
+When you create docker composer and include multiple services, docker compose create a network and all the services in a docker compose file are part of that docker network
+
+Creating Own Docker Network : 
+```yml
+services:
+    service1:
+        networks:
+            - network1
+            - network2
+    service2:
+        networks:
+            - network1
+networks: 
+    my-network:
+```
+
+When Docker Compose is down, network is not removed. To remove the network use `docker compose down -v`
+
+
+<br>
+
+
+### Docker Compose with Volume and Bind Mount
+With Volume : 
+`docker volume create myvolume`
+```yml
+services: 
+    service1:
+        ...
+        volumes:
+            - myvolume:/myapp
+volumes:   
+    myvolume:
+```
+
+With Bind Mount
+```yml
+services: 
+    service1:
+        ...
+        volumes:
+            - ./:/myapp
+```
+
+<br>
+
+
+### Docker Compose with Port
+```yml
+services: 
+    service1:
+        ...
+        ports:
+            # - <host-port>:<contianer-port>
+            - 3000:5173
+```
+
+
+<br>
+
 
 ## Docker Commands
 1) Build Image : `docker build /path/to/Dockerfile` <b>OR</b> `docker build -f /path/to/Dockerfile /path/to/`
@@ -311,5 +473,12 @@ To access the service running in another container, user the ip|Address of that 
 26) Inspect docker volume : `docker volume inspect <volumne-name>`
 27) Bind Mount : `docker run -v <absolute-path-director or fiel>:<path-in-container> <image-id>`
 28) Logs of Container : `docker logs <container-id> OR <container-name>`
+29) Create Netwrok : `docker network <network-name>`
+30) Run Image in network : `docker run --name <container-name> --network <network-name> <image-name/id>`
+31) Use Container runnign using detach : `docker attach <container-name>`
+32) Run Container (compose file) : `docker compose up`
+33) Stop and Remove Containers (compose file) : `docker compose down`
+34) Stop and Remove Containers (compose file) and remove network : `docker compose down -v`
+35) Run Container with new build (compose file) : `docker compose up --build`
 
 **note** : order of -d, -it, --rm, etc does not matter
